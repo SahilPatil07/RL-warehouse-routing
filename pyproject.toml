@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rl_env"
+version = "0.1.0"
+description = "A custom GridWorld reinforcement learning environment (Gymnasium + Stable-Baselines3)."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "gymnasium>=0.29,<2",
+    "numpy>=1.24",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+train = ["stable-baselines3>=2.3", "tensorboard>=2.14"]
+test = ["pytest>=8.0", "pytest-cov>=5.0", "httpx>=0.27"]
+dev = ["ruff>=0.6", "mypy>=1.11", "pre-commit>=3.7", "types-PyYAML>=6.0", "bandit>=1.7", "pip-audit>=2.7"]
+optimize = ["optuna>=3.6"]
+viz = ["imageio>=2.34", "pillow>=10.0"]
+plot = ["matplotlib>=3.8"]
+track = ["mlflow>=2.14"]
+serve = ["fastapi>=0.110", "uvicorn>=0.29"]
+docs = ["mkdocs-material>=9.5", "mkdocstrings[python]>=0.25"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+    "integration: requires the RL training stack (Stable-Baselines3 / PyTorch)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "scripts", "tests"]
+
+[tool.ruff.lint]
+# pyflakes, pycodestyle, isort, bugbear, comprehensions, pyupgrade, simplify.
+select = ["E", "F", "I", "B", "C4", "UP", "SIM"]
+ignore = ["E501"]  # line length handled by the formatter
+
+[tool.mypy]
+warn_unused_ignores = true
+warn_redundant_casts = true
+disallow_untyped_defs = false
+ignore_missing_imports = true
+files = ["src"]
+
+[tool.coverage.run]
+source = ["rl_env"]
+branch = true
+
+[tool.bandit]
+# B101: asserts (used for type narrowing); B404/B603/B607: the controlled
+# `git rev-parse` metadata helper (no untrusted input).
+skips = ["B101", "B404", "B603", "B607"]

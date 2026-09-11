@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint, type-check & test (py${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      # No training stack needed for lint/type/test -> keeps this job fast.
+      - name: Install project (dev + test)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev,test]"
+
+      - name: Lint (ruff)
+        run: ruff check src scripts tests
+
+      - name: Format check (ruff)
+        run: ruff format --check src scripts tests
+
+      - name: Type-check (mypy)
+        run: mypy src
+
+      - name: Security scan (bandit)
+        run: bandit -c pyproject.toml -r src -q
+
+      - name: Tests (unit tier, with coverage)
+        run: pytest -m "not integration" --cov=rl_env --cov-report=term-missing --cov-report=xml
+
+      - name: Upload coverage
+        if: matrix.python-version == '3.12'
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage.xml
+
+  smoke-train:
+    name: End-to-end training + evaluation gate
+    runs-on: ubuntu-latest
+    needs: quality
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install with training stack
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[train,test,optimize,viz,plot,serve]"
+
+      - name: Baseline sanity (random vs BFS oracle)
+        run: python scripts/baseline.py --config configs/ppo.yaml --episodes 20
+
+      - name: Integration tests (training tier)
+        run: pytest -m integration
+
+      # Fixed-map config early-stops quickly and reliably passes the gate.
+      - name: Train + evaluation gate
+        run: |
+          python scripts/train.py --config configs/ppo.yaml --run-name ci_smoke
+          python scripts/evaluate.py --run runs/ci_smoke --config configs/ppo.yaml
+
+      - name: Record rollout GIF
+        run: python scripts/record_video.py --run runs/ci_smoke --config configs/ppo.yaml --episodes 2
+
+      - name: Plot learning curves + model card
+        run: |
+          python scripts/plot_results.py --run runs/ci_smoke
+          python scripts/model_card.py --run runs/ci_smoke
+
+      - name: Hyperparameter search (tiny smoke)
+        run: >
+          python scripts/optimize.py --config configs/ppo.yaml
+          --trials 3 --trial-timesteps 2000 --n-envs 2 --eval-episodes 5

@@ -1,0 +1,20 @@
+# Inference service image: serves a trained policy over HTTP with FastAPI.
+# Build:  docker build -f Dockerfile.serve -t rl-env-serve .
+# Run:    docker run -p 8000:8000 -e RL_ENV_MODEL_PATH=/models/best_model.zip \
+#                 -v ${PWD}/runs/cnn/best_model:/models rl-env-serve
+FROM python:3.12-slim
+
+WORKDIR /app
+
+ENV PIP_NO_CACHE_DIR=1 \
+    PYTHONUNBUFFERED=1
+
+COPY pyproject.toml README.md ./
+COPY src ./src
+
+RUN pip install --upgrade pip && pip install -e ".[train,serve]"
+
+EXPOSE 8000
+
+# Point RL_ENV_MODEL_PATH (or RL_ENV_RUN) at a mounted model when running.
+CMD ["uvicorn", "rl_env.serving.app:app", "--host", "0.0.0.0", "--port", "8000"]

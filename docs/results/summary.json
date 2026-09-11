@@ -1,0 +1,10 @@
+{
+  "algorithm": "PPO",
+  "env_id": "rl_env/GridWorld-v0",
+  "total_timesteps": 400000,
+  "seed": 42,
+  "best_mean_reward": 1.57614,
+  "final_model": "runs\\cnn\\final_model.zip",
+  "best_model": "runs\\cnn\\best_model\\best_model.zip",
+  "run_dir": "runs\\cnn"
+}

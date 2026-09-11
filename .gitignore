@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+
+# Training artifacts
+runs/
+logs/
+models/
+results/
+*.zip
+tensorboard/
+*.gif
+*.mp4
+
+# Keep committed documentation assets
+!docs/rollout.gif
+!docs/results/
+!docs/results/**
+
+# Tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.coverage
+coverage.xml
+htmlcov/
+
+# Temp logs
+*.log

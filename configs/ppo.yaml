@@ -1,0 +1,61 @@
+# Production training config for rl_env/GridWorld-v0.
+# Consumed by scripts/train.py and scripts/evaluate.py.
+
+algorithm: PPO                     # PPO | A2C | DQN
+env_id: "rl_env/GridWorld-v0"
+env_kwargs:
+  size: 5
+  obstacles:
+    - [1, 1]
+    - [2, 3]
+    - [3, 1]
+
+seed: 42
+n_envs: 4
+total_timesteps: 100000
+
+policy: "MlpPolicy"
+policy_kwargs:
+  net_arch: [64, 64]
+
+algorithm_kwargs:
+  learning_rate: 0.0003
+  n_steps: 512
+  batch_size: 256
+  n_epochs: 10
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_range: 0.2
+  ent_coef: 0.01
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+
+eval:
+  eval_freq: 5000                  # env steps between evaluations
+  n_eval_episodes: 20
+  seeds: [0, 1, 2, 3, 4]           # used by scripts/evaluate.py
+  stop_reward_threshold: 0.9       # early-stop when best eval reward exceeds this
+  success_threshold: 0.95          # evaluate.py exit gate (fraction of episodes)
+
+checkpoint:
+  save_freq: 20000                 # env steps between checkpoints
+
+# Per-algorithm overrides used by scripts/benchmark.py (PPO/A2C/DQN).
+benchmark:
+  algorithm_kwargs:
+    PPO:
+      learning_rate: 0.0003
+      n_steps: 512
+      batch_size: 256
+    A2C:
+      learning_rate: 0.0007
+      n_steps: 5
+    DQN:
+      learning_rate: 0.0005
+      buffer_size: 50000
+      learning_starts: 1000
+      target_update_interval: 500
+      exploration_fraction: 0.2
+
+output_dir: "runs"                 # each run creates runs/<ALGO>_<timestamp>/
+

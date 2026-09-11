@@ -1,0 +1,26 @@
+{
+  "env_id": "rl_env/GridWorld-v0",
+  "seeds": [
+    10,
+    11,
+    12,
+    13,
+    14
+  ],
+  "baselines": {
+    "random": {
+      "reward_mean": -2.380866666666658,
+      "success_rate": 0.82,
+      "length_mean": 95.78666666666666,
+      "path_optimality": 0.1409497263725404,
+      "n_episodes": 150
+    },
+    "optimal": {
+      "reward_mean": 0.9516666666666667,
+      "success_rate": 1.0,
+      "length_mean": 5.833333333333333,
+      "path_optimality": 1.0,
+      "n_episodes": 150
+    }
+  }
+}

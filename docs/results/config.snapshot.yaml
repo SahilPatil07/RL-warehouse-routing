@@ -1,0 +1,54 @@
+algorithm: PPO
+env_id: rl_env/GridWorld-v0
+env_kwargs:
+  size: 6
+  observation_mode: grid
+  randomize: true
+  n_obstacles: 3
+  randomize_goal: true
+  min_path_length: 3
+  reward_shaping: true
+  shaping_gamma: 0.99
+seed: 42
+n_envs: 8
+total_timesteps: 400000
+policy: MlpPolicy
+features_extractor: grid_cnn
+features_dim: 128
+policy_kwargs:
+  net_arch:
+  - 128
+  - 128
+algorithm_kwargs:
+  learning_rate: 0.0003
+  n_steps: 1024
+  batch_size: 512
+  n_epochs: 10
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_range: 0.2
+  ent_coef: 0.01
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+curriculum:
+  max_obstacles: 10
+  success_threshold: 0.85
+  check_freq: 20000
+  obstacle_increment: 1
+  min_episodes: 100
+eval:
+  eval_freq: 10000
+  n_eval_episodes: 50
+  seeds:
+  - 10
+  - 11
+  - 12
+  - 13
+  - 14
+  success_threshold: 0.85
+checkpoint:
+  save_freq: 200000
+tracking:
+  mlflow: false
+  experiment: rl_env
+output_dir: runs

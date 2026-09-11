@@ -1,0 +1,56 @@
+# Flagship config: procedurally-generated maps + curriculum learning.
+# The agent must GENERALISE to unseen layouts (not memorise one map), so it
+# uses the fully-observable "grid" observation. Difficulty ramps automatically
+# as the agent's success rate climbs.
+#
+#   python scripts/train.py    --config configs/ppo_random.yaml
+#   python scripts/baseline.py --config configs/ppo_random.yaml
+#   python scripts/evaluate.py --config configs/ppo_random.yaml --run runs/<run>
+
+algorithm: PPO
+env_id: "rl_env/GridWorld-v0"
+env_kwargs:
+  size: 6
+  observation_mode: "grid"     # obstacles are visible -> policy can generalise
+  randomize: true              # new solvable layout every episode
+  n_obstacles: 3               # starting difficulty (curriculum raises this)
+  randomize_goal: true         # goal moves too -> must use the observation
+  min_path_length: 3           # reject trivially-short layouts
+
+seed: 42
+n_envs: 8
+total_timesteps: 600000
+
+policy: "MlpPolicy"
+policy_kwargs:
+  net_arch: [128, 128]
+
+algorithm_kwargs:
+  learning_rate: 0.0003
+  n_steps: 1024
+  batch_size: 512
+  n_epochs: 10
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_range: 0.2
+  ent_coef: 0.01
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+
+curriculum:
+  max_obstacles: 10            # ramp obstacle count up to this ceiling
+  success_threshold: 0.85      # promote difficulty when success >= this
+  check_freq: 20000
+  obstacle_increment: 1
+  min_episodes: 100
+
+eval:
+  eval_freq: 10000
+  n_eval_episodes: 50
+  seeds: [10, 11, 12, 13, 14]  # held-out seeds -> tests generalisation
+  success_threshold: 0.85
+
+checkpoint:
+  save_freq: 100000
+
+output_dir: "runs"
