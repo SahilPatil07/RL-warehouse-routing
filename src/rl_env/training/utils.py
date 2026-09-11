@@ -20,6 +20,7 @@ from typing import Any
 import numpy as np
 import yaml
 from stable_baselines3 import A2C, DQN, PPO
+from stable_baselines3.common.base_class import BaseAlgorithm
 from stable_baselines3.common.env_util import make_vec_env
 from stable_baselines3.common.utils import set_random_seed
 from stable_baselines3.common.vec_env import VecEnv
@@ -29,7 +30,7 @@ import rl_env  # noqa: F401 - registers rl_env/GridWorld-v0
 LOGGER = logging.getLogger("rl_env.training")
 
 # Algorithms selectable from a config's ``algorithm`` field.
-ALGORITHMS = {"PPO": PPO, "A2C": A2C, "DQN": DQN}
+ALGORITHMS: dict[str, type[BaseAlgorithm]] = {"PPO": PPO, "A2C": A2C, "DQN": DQN}
 
 # Package versions worth recording for reproducibility.
 _TRACKED_PACKAGES = ("gymnasium", "stable-baselines3", "torch", "numpy")

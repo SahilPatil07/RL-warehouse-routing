@@ -46,7 +46,7 @@ def _load_model() -> Any:
     if not model_path and not run_dir:
         raise RuntimeError("Set RL_ENV_MODEL_PATH or RL_ENV_RUN to locate a model.")
     path = resolve_model_path(model_path, run_dir)
-    return ALGORITHMS[algo].load(path)  # type: ignore[attr-defined]
+    return ALGORITHMS[algo].load(path)
 
 
 @app.get("/health")
