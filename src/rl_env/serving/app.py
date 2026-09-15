@@ -15,12 +15,14 @@ from __future__ import annotations
 
 import os
 from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 import numpy as np
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
+from rl_env.governance import load_manifest, verify_artifact
 from rl_env.training import ALGORITHMS, resolve_model_path
 
 app = FastAPI(title="rl_env policy server", version="1.0.0")
@@ -41,11 +43,24 @@ def _load_model() -> Any:
     algo = os.environ.get("RL_ENV_ALGO", "PPO").upper()
     if algo not in ALGORITHMS:
         raise RuntimeError(f"Unknown RL_ENV_ALGO {algo!r}.")
+    registry = os.environ.get("RL_ENV_REGISTRY")
+    model_name = os.environ.get("RL_ENV_MODEL_NAME")
     model_path = os.environ.get("RL_ENV_MODEL_PATH")
     run_dir = os.environ.get("RL_ENV_RUN")
-    if not model_path and not run_dir:
-        raise RuntimeError("Set RL_ENV_MODEL_PATH or RL_ENV_RUN to locate a model.")
-    path = resolve_model_path(model_path, run_dir)
+    manifest_path: Path | None = None
+    if registry and model_name:
+        pointer_path = Path(registry) / model_name / "production.json"
+        pointer = load_manifest(pointer_path)
+        manifest_path = pointer_path.parent / pointer["manifest"]
+        path = manifest_path.parent / "model.zip"
+    else:
+        if not model_path and not run_dir:
+            raise RuntimeError(
+                "Set RL_ENV_MODEL_PATH, RL_ENV_RUN, or RL_ENV_REGISTRY + RL_ENV_MODEL_NAME."
+            )
+        path = resolve_model_path(model_path, run_dir)
+    if manifest_path is not None:
+        verify_artifact(path, load_manifest(manifest_path))
     return ALGORITHMS[algo].load(path)
 
 

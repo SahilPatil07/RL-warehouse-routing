@@ -7,8 +7,9 @@ flowchart LR
     A[Procedural generation\nBFS solvability guarantee] --> B[Baseline\nrandom vs BFS oracle]
     B --> C[Train\nPPO/A2C/DQN + curriculum + CNN]
     C --> D[Evaluate\nheld-out seeds + promotion gate]
-    D --> E{Gate passed?}
-    E -- yes --> F[Serve\nFastAPI /predict]
+    D --> E{Promotion gates passed?}
+    E -- yes --> REG[Versioned registry\nmodel + report + SHA-256 manifest]
+    REG --> F[Serve verified artifact\nFastAPI /predict]
     E -- no --> C
     C --> G[Optimize\nOptuna HPO]
     G --> C
@@ -42,8 +43,9 @@ flowchart TD
 | `baseline` | random policy vs. BFS-optimal oracle |
 | `train` | PPO/A2C/DQN, curriculum, CNN policy, reward shaping |
 | `evaluate` | multi-seed held-out generalization + promotion gate |
+| `promote` | Wilson confidence gate + immutable model manifest + production pointer |
 | `optimize` | Optuna hyperparameter search (pruned) |
-| `serve` | FastAPI inference microservice |
+| `serve` | FastAPI inference microservice with artifact-integrity verification |
 
 ## Package layout
 
@@ -53,6 +55,8 @@ flowchart TD
   the optimal-path metric, and the expert oracle.
 - `src/rl_env/training/` — config/seeding/env helpers, the CNN feature
   extractor, the curriculum callback, and optional MLflow tracking.
+- `src/rl_env/governance.py` — promotion decisions, Wilson confidence bounds,
+  SHA-256 manifests, and serving-time artifact verification.
 - `src/rl_env/serving/app.py` — FastAPI inference service.
 - `scripts/` — train, evaluate, baseline, benchmark, optimize, ablation,
   plot_results, model_card, record_video.

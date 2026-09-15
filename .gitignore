@@ -14,6 +14,7 @@ runs/
 logs/
 models/
 results/
+registry/
 *.zip
 tensorboard/
 *.gif

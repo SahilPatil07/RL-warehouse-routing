@@ -42,8 +42,9 @@ flowchart LR
     A[Procedural generation\nBFS solvability guarantee] --> B[Baseline\nrandom vs BFS oracle]
     B --> C[Train\nPPO/A2C/DQN + curriculum + CNN]
     C --> D[Evaluate\nheld-out seeds + promotion gate]
-    D --> E{Gate passed?}
-    E -- yes --> F[Serve\nFastAPI /predict]
+    D --> E{Promotion gates passed?}
+    E -- yes --> R[Versioned registry\nSHA-256 manifest]
+    R --> F[Serve verified model\nFastAPI /predict]
     E -- no --> C
     C --> G[Optimize\nOptuna HPO]
     G --> C
@@ -60,7 +61,7 @@ Full diagrams (training-run internals, component map) are in [docs/architecture.
 | **Curriculum learning** | Obstacle difficulty ramps automatically as the rolling success rate crosses a threshold. |
 | **Expert oracle + baselines + ablation** | Random and BFS-optimal baselines and an MLP-vs-CNN ablation give every metric a reference point. |
 | **Rigorous evaluation** | Multi-seed, held-out maps, reward ± 95% CI, success rate, and **path-optimality** vs. shortest path. |
-| **Promotion gate** | `evaluate.py` exits non-zero if success rate is below a configurable bar — CI-ready model gating. |
+| **Model governance** | Point + Wilson confidence gates, immutable versioned artifacts, SHA-256 manifests, atomic production pointers, and rollback. |
 | **Reproducibility** | Global seeding + per-run `metadata.json` (git commit, package versions, platform) + config snapshot. |
 | **Experiment tooling** | Optuna HPO (pruned), MLflow tracking, learning-curve plots, auto model cards, rollout GIFs. |
 | **Serving** | A FastAPI inference microservice + Docker image — deploy the policy, not just train it. |
@@ -81,6 +82,7 @@ RL_ENV/
 │   │   ├── policies.py         # CNN feature extractor for grid observations
 │   │   ├── callbacks.py        # CurriculumCallback (auto difficulty ramp)
 │   │   └── tracking.py         # optional MLflow logging
+│   ├── governance.py           # promotion gates, manifests, artifact integrity
 │   └── serving/app.py          # FastAPI inference service
 ├── scripts/
 │   ├── train.py                # training pipeline (best-model, checkpoints, curriculum, overrides)
@@ -91,6 +93,7 @@ RL_ENV/
 │   ├── ablation.py             # MLP vs CNN vs CNN+shaping comparison
 │   ├── plot_results.py         # learning-curve PNGs
 │   ├── model_card.py           # auto-generated MODEL_CARD.md
+│   ├── promote.py              # approve + publish a versioned model artifact
 │   └── record_video.py         # render rollout GIFs of a trained agent
 ├── configs/
 │   ├── ppo.yaml                # fixed-map config (fast, deterministic demo)
@@ -139,6 +142,9 @@ python scripts/train.py --config configs/ppo_cnn.yaml --run-name flagship
 # 3. Evaluate generalization on HELD-OUT seeds (writes a JSON report + gate)
 python scripts/evaluate.py --run runs/flagship --config configs/ppo_cnn.yaml --seeds 100 101 102
 
+# Promote only after point, confidence-bound, sample-size, and optimality gates pass
+python scripts/promote.py --run runs/flagship --version 1.0.0
+
 # 4. Analyze: learning curves, model card, ablation, demo GIF
 python scripts/plot_results.py --run runs/flagship
 python scripts/model_card.py --run runs/flagship
@@ -149,8 +155,9 @@ python scripts/record_video.py --run runs/flagship --config configs/ppo_cnn.yaml
 python scripts/benchmark.py --algorithms PPO A2C DQN --timesteps 100000
 python scripts/optimize.py --config configs/ppo.yaml --trials 30 --trial-timesteps 40000
 
-# 6. Serve the trained policy as a REST API
-$env:RL_ENV_RUN="runs/flagship"; uvicorn rl_env.serving.app:app --port 8000
+# 6. Serve the approved artifact; checksum is verified before model load
+$env:RL_ENV_REGISTRY="registry"; $env:RL_ENV_MODEL_NAME="warehouse-routing"
+uvicorn rl_env.serving.app:app --port 8000
 # curl -X POST localhost:8000/predict -d '{"observation": [[[...]]]}'
 
 # Config overrides (Hydra-style) and MLflow tracking

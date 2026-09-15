@@ -84,6 +84,12 @@ jobs:
           python scripts/train.py --config configs/ppo.yaml --run-name ci_smoke
           python scripts/evaluate.py --run runs/ci_smoke --config configs/ppo.yaml
 
+      - name: Promote approved model to registry
+        run: >
+          python scripts/promote.py --run runs/ci_smoke --version ci-${{ github.sha }}
+          --min-success-rate 0.95 --min-success-lower-bound 0.75
+          --min-path-optimality 0.95 --min-episodes 20
+
       - name: Record rollout GIF
         run: python scripts/record_video.py --run runs/ci_smoke --config configs/ppo.yaml --episodes 2
 
