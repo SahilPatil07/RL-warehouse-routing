@@ -22,6 +22,7 @@ nav:
   - Usage: usage.md
   - Architecture: architecture.md
   - Results: results/README.md
+  - Model Card: MODEL_CARD.md
 
 markdown_extensions:
   - admonition
