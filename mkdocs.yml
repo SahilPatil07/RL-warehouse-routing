@@ -1,4 +1,4 @@
-site_name: RL_ENV — Production-Grade GridWorld RL
+site_name: Warehouse Routing RL
 site_description: A custom Gymnasium environment with a full RL training, evaluation, and serving pipeline.
 theme:
   name: material

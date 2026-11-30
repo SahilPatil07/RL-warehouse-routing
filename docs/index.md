@@ -1,24 +1,16 @@
-# RL_ENV
+# Warehouse Routing RL
 
-A production-grade reinforcement-learning project: a custom
-[Gymnasium](https://gymnasium.farama.org/) environment plus an end-to-end
-training, evaluation, optimization, and **serving** pipeline.
+An experimental reinforcement learning project for simulated grid navigation,
+built with [Gymnasium](https://gymnasium.farama.org/) and Stable-Baselines3.
+It includes environment generation, reference baselines, training, evaluation,
+and a model-serving example.
 
-## Why it exists
+## Explore
 
-Most RL demos stop at "it trained." This project demonstrates the full
-lifecycle an ML engineer ships:
+- [Usage](usage.md): installation, training, evaluation, and cooperative navigation.
+- [Results](results/README.md): saved metrics, experiment context, and limitations.
+- [Architecture](architecture.md): training and model lifecycle diagrams.
+- [Model card](MODEL_CARD.md): the recorded CNN policy and its intended use.
 
-**generate → baseline → train (curriculum + CNN) → tune (Optuna) →
-evaluate (gated) → benchmark → visualize → serve.**
-
-## Highlights
-
-- Procedurally generated, BFS-verified **solvable** mazes.
-- **CNN policy** + potential-based reward shaping to generalize to unseen maps.
-- Automatic **difficulty curriculum**.
-- Rigorous evaluation vs. a **BFS expert oracle** with a CI promotion gate.
-- **Optuna** hyperparameter search, **MLflow** tracking, **FastAPI** serving.
-- Full quality gate: ruff, mypy, tiered pytest, GitHub Actions, Docker.
-
-See [Usage](usage.md) to get started.
+The experiments use simulated environments. They are not validated for real
+warehouse operations or safety-critical deployment.

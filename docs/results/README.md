@@ -3,33 +3,30 @@
 Full metrics and reproducibility artifacts for the flagship CNN run (`runs/cnn`,
 400k timesteps, `configs/ppo_cnn.yaml`).
 
-## Headline (held-out generalization)
+## GridWorld evaluation
 
-200 episodes across 5 seeds the agent never trained on:
+The saved PPO evaluation covers 200 episodes across five evaluation seed groups
+(200-204). It reports 91.5% success and 97.3% mean path efficiency among
+successful episodes. The baseline report is a separate run over 150 episodes
+in seed groups 10-14, so these numbers are context, not a paired comparison.
 
-| Metric | Random policy | **CNN agent** | BFS oracle (upper bound) |
-| ------ | -------------- | -------------- | ------------------------ |
-| Success rate | ~82% | **91.5%** | 100% |
-| Path optimality | ~14% | **97.3%** | 100% |
-| Reward (mean ± 95% CI) | ~-2.4 | **0.87 ± 0.44** | ~0.95 |
+| Saved run | Episodes | Success rate | Path efficiency, successful episodes |
+| --------- | -------: | -----------: | -----------------------------------: |
+| PPO CNN | 200 | 91.5% | 97.3% |
+| Random policy | 150 | 82.0% | 14.1% |
+| BFS oracle | 150 | 100% | 100% |
 
-An MLP baseline on the same task generalized to only ~25% held-out success —
-switching to a CNN over the grid observation (plus BFS potential-based reward
-shaping and a difficulty curriculum) closed most of the gap to the oracle.
+These are simulated grid tasks, not real warehouse trials. The PPO result is
+from one training seed; evaluation seeds do not establish variability across
+independent training runs. Reward uses shaping and is not directly comparable
+across configurations. The trained checkpoint is not included in this repository.
 
-## Where this matters (business framing)
+## Scope
 
-The same environment is registered as `rl_env/WarehouseRouting-v0` — a grid of
-cells with obstacles (shelving/congestion) and a randomly placed pick target,
-which maps directly onto:
-
-- **Automated warehouse routing** — routing a picking robot/AGV around
-  obstacles to a target bin, re-planning as the map changes.
-- **Last-mile / indoor navigation** — an agent that must reach a goal in a
-  partially blocked space without a hand-coded planner.
-- **Generalization under distribution shift** — the promotion gate and
-  held-out evaluation are the same pattern used to certify a model is safe to
-  deploy on layouts it hasn't seen, before it goes near real hardware.
+`rl_env/WarehouseRouting-v0` provides a warehouse-framed grid environment for
+experimentation. Its discrete simulation does not model real robot dynamics,
+operational constraints, or safety requirements. Evaluation gates help compare
+experiments; passing them is not a safety certification.
 
 ## Files in this folder
 
@@ -45,7 +42,8 @@ See [`../learning_curves.png`](../learning_curves.png) for the training curve,
 [`../rollout.gif`](../rollout.gif) for a rollout on unseen mazes, and
 [`../MODEL_CARD.md`](../MODEL_CARD.md) for the full model card.
 
-Regenerate any of this with:
+After training a new checkpoint as described in [Usage](../usage.md), generate
+corresponding artifacts for that run with:
 
 ```powershell
 python scripts/evaluate.py --run runs/cnn --config configs/ppo_cnn.yaml --seeds 200 201 202 203 204
