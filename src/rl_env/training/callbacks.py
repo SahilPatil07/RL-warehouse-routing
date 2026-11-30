@@ -3,11 +3,29 @@
 from __future__ import annotations
 
 import logging
+import time
 
 import numpy as np
 from stable_baselines3.common.callbacks import BaseCallback
 
 LOGGER = logging.getLogger("rl_env.training.callbacks")
+
+
+class WallClockCallback(BaseCallback):
+    """Stop at the next environment step after the requested training budget."""
+
+    def __init__(self, seconds: float) -> None:
+        super().__init__()
+        if not np.isfinite(seconds) or seconds <= 0:
+            raise ValueError("Training seconds must be finite and positive")
+        self.seconds = seconds
+        self.started_at = 0.0
+
+    def _on_training_start(self) -> None:
+        self.started_at = time.monotonic()
+
+    def _on_step(self) -> bool:
+        return time.monotonic() - self.started_at < self.seconds
 
 
 class CurriculumCallback(BaseCallback):

@@ -68,6 +68,13 @@ Full diagrams (training-run internals, component map) are in [docs/architecture.
 | **Multiple environments** | `GridWorld`, business-framed `WarehouseRouting`, and stochastic `WindyGridWorld`. |
 | **Full quality gate** | `ruff`, `mypy`, `bandit`, tiered `pytest` (unit + integration) with coverage, GitHub Actions CI, Docker, pre-commit, mkdocs. |
 
+## Local LLM fine-tuning companion
+
+This repository also contains an isolated early-stage [Local LLM Studio](local_llm_studio/README.md)
+subproject for local JSONL validation and LoRA fine-tuning of existing causal language models. It is
+separate from the RL package and does not upload datasets. The training workflow requires installing
+its optional Hugging Face stack and has not yet been exercised on GPU hardware.
+
 ## Project structure
 
 ```

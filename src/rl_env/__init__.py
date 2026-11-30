@@ -39,3 +39,8 @@ register(
 )
 
 __all__ = ["GridWorldEnv"]
+
+register(
+    id="rl_env/CooperativeNavigation-v0",
+    entry_point="rl_env.envs.cooperative_navigation:CooperativeNavigationEnv",
+)

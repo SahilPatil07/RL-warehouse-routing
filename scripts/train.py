@@ -36,7 +36,7 @@ from rl_env.training import (
     set_global_seeds,
     write_json,
 )
-from rl_env.training.callbacks import CurriculumCallback
+from rl_env.training.callbacks import CurriculumCallback, WallClockCallback
 
 LOGGER = logging.getLogger("rl_env.train")
 
@@ -44,6 +44,8 @@ LOGGER = logging.getLogger("rl_env.train")
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Train an rl_env agent.")
     parser.add_argument("--config", type=Path, default=Path("configs/ppo.yaml"))
+    parser.add_argument("--resume", type=Path, help="Continue a trusted checkpoint in a new run.")
+    parser.add_argument("--max-seconds", type=float, help="Training budget; checked between steps.")
     parser.add_argument(
         "--run-name",
         type=str,
@@ -79,6 +81,11 @@ def main() -> None:
     apply_overrides(cfg, args.overrides)
     if args.timesteps is not None:
         cfg["total_timesteps"] = args.timesteps
+    budget_callback = WallClockCallback(args.max_seconds) if args.max_seconds is not None else None
+    if args.run_name and (Path(cfg.get("output_dir", "runs")) / args.run_name).exists():
+        raise ValueError("Run directory already exists; choose a new run name")
+    cfg["resume_from"] = str(args.resume) if args.resume else None
+    cfg["max_seconds"] = args.max_seconds
 
     algo_name = str(cfg.get("algorithm", "PPO")).upper()
     if algo_name not in ALGORITHMS:
@@ -101,18 +108,31 @@ def main() -> None:
 
     # Separate environments for training and evaluation (offset seed).
     train_env = make_vec(env_id, n_envs, seed, env_kwargs, monitor_dir=str(run_dir / "monitor"))
-    eval_env = make_vec(env_id, 1, seed + 10_000, env_kwargs)
+    eval_env_kwargs = dict(env_kwargs)
+    eval_env_kwargs.update(normalize_env_kwargs((cfg.get("eval") or {}).get("env_kwargs")))
+    eval_env = make_vec(env_id, 1, seed + 10_000, eval_env_kwargs)
 
     policy_kwargs = resolve_policy_kwargs(cfg)
-    model = algo_cls(
-        cfg.get("policy", "MlpPolicy"),
-        train_env,
-        seed=seed,
-        tensorboard_log=str(run_dir / "tb"),
-        policy_kwargs=policy_kwargs,
-        verbose=1,
-        **cfg.get("algorithm_kwargs", {}),
-    )
+    if args.resume:
+        model = algo_cls.load(
+            args.resume,
+            env=train_env,
+            seed=seed,
+            tensorboard_log=str(run_dir / "tb"),
+            verbose=1,
+            **cfg.get("algorithm_kwargs", {}),
+        )
+    else:
+        model = algo_cls(
+            cfg.get("policy", "MlpPolicy"),
+            train_env,
+            seed=seed,
+            tensorboard_log=str(run_dir / "tb"),
+            policy_kwargs=policy_kwargs,
+            verbose=1,
+            **cfg.get("algorithm_kwargs", {}),
+        )
+    starting_timesteps = model.num_timesteps
 
     eval_cfg = cfg.get("eval", {}) or {}
     ckpt_cfg = cfg.get("checkpoint", {}) or {}
@@ -145,6 +165,8 @@ def main() -> None:
     )
 
     callbacks: list = [eval_callback, checkpoint_callback]
+    if budget_callback is not None:
+        callbacks.append(budget_callback)
 
     # Optional curriculum: ramp obstacle difficulty as the agent succeeds.
     curriculum_cfg = cfg.get("curriculum")
@@ -174,6 +196,7 @@ def main() -> None:
         total_timesteps=int(cfg["total_timesteps"]),
         callback=CallbackList(callbacks),
         tb_log_name=algo_name,
+        reset_num_timesteps=not bool(args.resume),
     )
 
     final_path = run_dir / "final_model"
@@ -182,7 +205,9 @@ def main() -> None:
     summary = {
         "algorithm": algo_name,
         "env_id": env_id,
-        "total_timesteps": int(cfg["total_timesteps"]),
+        "requested_timesteps": int(cfg["total_timesteps"]),
+        "total_timesteps": model.num_timesteps,
+        "additional_timesteps": model.num_timesteps - starting_timesteps,
         "seed": seed,
         "best_mean_reward": float(eval_callback.best_mean_reward),
         "final_model": str(final_path.with_suffix(".zip")),

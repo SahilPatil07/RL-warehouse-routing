@@ -1,0 +1,16 @@
+{"split":"train","group":"m1","label":"mechanical","text":"Conveyor bearing is grinding during rotation."}
+{"split":"train","group":"m2","label":"mechanical","text":"Valve seal is leaking oil."}
+{"split":"train","group":"e1","label":"electrical","text":"Breaker trips on the power circuit."}
+{"split":"train","group":"e2","label":"electrical","text":"A supply cable has damaged insulation."}
+{"split":"train","group":"c1","label":"controls","text":"PLC software sequence freezes."}
+{"split":"train","group":"c2","label":"controls","text":"Sensor values on the HMI display are stale."}
+{"split":"train","group":"r1","label":"needs_review","text":"Equipment problem; no location or symptoms supplied."}
+{"split":"train","group":"r2","label":"needs_review","text":"Conflicting reports mention a screen and a leak; asset unknown."}
+{"split":"test","group":"m3","label":"mechanical","text":"A pump shaft rattles when rotating."}
+{"split":"test","group":"m4","label":"mechanical","text":"The gasket drips fluid near the motor."}
+{"split":"test","group":"e3","label":"electrical","text":"Outlet power is lost after the fuse trips."}
+{"split":"test","group":"e4","label":"electrical","text":"Exposed wiring found in the lighting panel."}
+{"split":"test","group":"c3","label":"controls","text":"The controller shows the wrong sensor reading."}
+{"split":"test","group":"c4","label":"controls","text":"An automation software update stopped the sequence."}
+{"split":"test","group":"r3","label":"needs_review","text":"The ticket only says something is wrong."}
+{"split":"test","group":"r4","label":"needs_review","text":"Two operators disagree which asset failed and describe different symptoms."}

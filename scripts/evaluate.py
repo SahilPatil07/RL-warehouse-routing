@@ -22,6 +22,7 @@ import gymnasium as gym
 import numpy as np
 from stable_baselines3.common.base_class import BaseAlgorithm
 
+from rl_env.evaluation import evaluate_rubric
 from rl_env.training import (
     ALGORITHMS,
     configure_logging,
@@ -51,6 +52,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--stochastic", action="store_true", help="Sample actions.")
     parser.add_argument("--render", action="store_true")
     parser.add_argument("--report", type=Path, default=None)
+    parser.add_argument(
+        "--require-rubric", action="store_true", help="Fail any unmet rubric criterion."
+    )
     return parser.parse_args()
 
 
@@ -63,6 +67,10 @@ def run_episodes(
     deterministic: bool,
     render: bool,
 ) -> list[dict[str, Any]]:
+    if not 1 <= episodes <= 1000:
+        raise ValueError("Episodes per seed must be between 1 and 1000 to avoid reset-seed overlap")
+    if not seeds or len(set(seeds)) != len(seeds) or any(seed < 0 for seed in seeds):
+        raise ValueError("Evaluation seeds must be nonempty, unique, and nonnegative")
     render_mode = "human" if render else None
     records: list[dict[str, Any]] = []
     for seed in seeds:
@@ -140,12 +148,24 @@ def main() -> int:
 
     env_id = cfg["env_id"]
     env_kwargs = normalize_env_kwargs(cfg.get("env_kwargs"))
-    episodes = args.episodes or int(eval_cfg.get("n_eval_episodes", 20))
+    episodes = (
+        args.episodes if args.episodes is not None else int(eval_cfg.get("n_eval_episodes", 20))
+    )
     seeds = args.seeds or list(eval_cfg.get("seeds", [0, 1, 2, 3, 4]))
     deterministic = not args.stochastic
 
     records = run_episodes(model, env_id, env_kwargs, episodes, seeds, deterministic, args.render)
     metrics = summarise(records)
+    rubric = evaluate_rubric(records, eval_cfg.get("rubric"))
+    LOGGER.info("Rubric: %d/100 (%s)", rubric["score"], "PASS" if rubric["passed"] else "FAIL")
+    for criterion in rubric["criteria"]:
+        LOGGER.info(
+            "  %s: %.4f >= %.4f [%s]",
+            criterion["metric"],
+            criterion["observed"],
+            criterion["minimum"],
+            "PASS" if criterion["passed"] else "FAIL",
+        )
 
     LOGGER.info("Evaluation over %d episodes (%d seeds)", metrics["n_episodes"], len(seeds))
     LOGGER.info(
@@ -168,12 +188,17 @@ def main() -> int:
         "deterministic": deterministic,
         "metrics": metrics,
         "episodes": records,
+        "rubric": rubric,
     }
     report_path = args.report or (
         Path(args.run) / "evaluation_report.json" if args.run else Path("evaluation_report.json")
     )
     write_json(report_path, report)
     LOGGER.info("Wrote report to %s", report_path)
+
+    if args.require_rubric and not rubric["passed"]:
+        LOGGER.error("Evaluation rubric FAILED.")
+        return 1
 
     # Promotion gate: fail if success rate below the configured threshold.
     threshold = eval_cfg.get("success_threshold")

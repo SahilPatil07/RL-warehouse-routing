@@ -1,0 +1,24 @@
+{"split":"train","group":"m01","label":"mechanical","text":"Pump bearing makes a grinding noise during rotation."}
+{"split":"train","group":"m02","label":"mechanical","text":"Conveyor belt slips under load at the drive pulley."}
+{"split":"train","group":"m03","label":"mechanical","text":"Water is leaking from the valve seal."}
+{"split":"train","group":"m04","label":"mechanical","text":"Fan shaft vibration increases with speed."}
+{"split":"train","group":"e01","label":"electrical","text":"Breaker trips when the heater circuit is energized."}
+{"split":"train","group":"e02","label":"electrical","text":"Motor supply cable has damaged insulation."}
+{"split":"train","group":"e03","label":"electrical","text":"Voltage is missing at the power outlet."}
+{"split":"train","group":"e04","label":"electrical","text":"Loose wire found inside the lighting panel."}
+{"split":"train","group":"c01","label":"controls","text":"PLC sequence hangs after the software update."}
+{"split":"train","group":"c02","label":"controls","text":"Temperature sensor reading is stuck on the operator screen."}
+{"split":"train","group":"c03","label":"controls","text":"Automation controller lost its calibration parameters."}
+{"split":"train","group":"c04","label":"controls","text":"HMI trend display shows stale process values."}
+{"split":"train","group":"r01","label":"needs_review","text":"Request says machine broken but provides no asset or symptoms."}
+{"split":"train","group":"r02","label":"needs_review","text":"Operator heard something unusual; location unknown."}
+{"split":"train","group":"r03","label":"needs_review","text":"Two reports disagree on which line stopped."}
+{"split":"train","group":"r04","label":"needs_review","text":"Blank service request with only a shift number."}
+{"split":"test","group":"m05","label":"mechanical","text":"Oil drips around the gearbox gasket."}
+{"split":"test","group":"m06","label":"mechanical","text":"Exhaust fan bearing rattles at high speed."}
+{"split":"test","group":"e05","label":"electrical","text":"Inspection found a frayed supply wire near the outlet."}
+{"split":"test","group":"e06","label":"electrical","text":"Workshop lights have no power after a breaker trip."}
+{"split":"test","group":"c05","label":"controls","text":"Robot controller executes an obsolete sequence after deployment."}
+{"split":"test","group":"c06","label":"controls","text":"The HMI screen displays yesterday's sensor value."}
+{"split":"test","group":"r05","label":"needs_review","text":"Please send someone. No location or symptoms included."}
+{"split":"test","group":"r06","label":"needs_review","text":"First shift reports a leak; second shift says the ticket concerns a screen. Asset unknown."}

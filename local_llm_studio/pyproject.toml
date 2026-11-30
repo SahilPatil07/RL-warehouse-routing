@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "local-llm-studio"
+version = "0.1.0"
+description = "Local-first dataset validation and LoRA fine-tuning for causal language models."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+train = [
+    "torch>=2.2",
+    "transformers>=4.45",
+    "peft>=0.13",
+    "accelerate>=1.0",
+    "PyYAML>=6.0",
+]
+qlora = ["bitsandbytes>=0.45; platform_system != 'Windows'"]
+test = ["pytest>=8.0"]
+
+[project.scripts]
+llm-studio = "llm_studio.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]

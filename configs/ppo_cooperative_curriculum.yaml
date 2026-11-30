@@ -1,0 +1,28 @@
+algorithm: PPO
+env_id: "rl_env/CooperativeNavigation-v0"
+env_kwargs:
+  n_agents: 3
+  max_cycles: 100
+  coverage_radius: 0.1
+  start_distance: 0.2
+seed: 73
+n_envs: 8
+total_timesteps: 1000000
+policy: "MlpPolicy"
+policy_kwargs:
+  net_arch: [256, 256]
+algorithm_kwargs:
+  learning_rate: 0.0003
+  n_steps: 512
+  batch_size: 256
+  n_epochs: 10
+  gamma: 0.99
+  ent_coef: 0.01
+eval:
+  env_kwargs:
+    start_distance: null
+  eval_freq: 25000
+  n_eval_episodes: 20
+checkpoint:
+  save_freq: 200000
+output_dir: "runs"
